@@ -6,6 +6,7 @@
 ##########  Library imports  ##########
 import pandas as pd
 import matplotlib.pyplot as plt
+import seaborn as sns
 
 ##########  Dataset preparation  ##########
 # Import and set up the dataset
@@ -68,3 +69,19 @@ plt.title("Normalized Automobile Sales by Vehicle Type During Recession")
 plt.tight_layout()
 plt.show()
 
+##########  Bar chart - sales comparison between recession & non-recession  ##########
+# Create a dataframe holding average sales by vehicle type, split by recession and non-recession period
+recession_types_df = df.groupby(['Recession', 'Vehicle_Type'])['Automobile_Sales'].mean().reset_index()
+
+# Create a grouped bar chart to recognize the split between recession and non-recession period data
+plt.figure(figsize=(10, 6))
+sns.barplot(x='Recession', y='Automobile_Sales', hue='Vehicle_Type', data=recession_types_df)
+
+# Annotate the data
+plt.xticks(ticks=[0, 1], labels=['Non-Recession', 'Recession'])
+plt.xlabel('Economic period')
+plt.ylabel('Automobile Sales')
+plt.title('Vehicle-Wise Sales during Recession and Non-Recession Period')
+
+# Display the information
+plt.show()
