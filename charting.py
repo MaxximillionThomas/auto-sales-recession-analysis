@@ -12,7 +12,8 @@ import matplotlib.pyplot as plt
 DATA_PATH = "./data/historical_automobile_sales.csv"
 df = pd.read_csv(DATA_PATH)
 
-##########  Line chart - sales during recessions  ##########
+##########  Line charts - sales during recessions  ##########
+# Plot 1
 # Summarize automobile sales by year
 yearly_sales_df = df.groupby('Year')['Automobile_Sales'].sum()
 
@@ -31,5 +32,39 @@ plt.text(2002, 9000, 'R: 2000-2001')
 plt.text(2010, 9000, 'R: 2008-2009')
 
 # Display the information
+plt.show()
+
+# Plot 2
+# Create a custom dataframe only holding data for years of economic recession
+recession_df = df[df['Recession'] == 1]
+
+# Calculate mean vehicle sales by year and vehicle type
+mean_recession_df = recession_df.groupby(['Year', 'Vehicle_Type'], as_index=False)['Automobile_Sales'].mean()
+
+# Normalize sales by dividing by the average sales for each vehicle type
+mean_recession_df['Normalized_Sales'] = mean_recession_df.groupby('Vehicle_Type')['Automobile_Sales'].transform(lambda x: x / x.mean())
+
+# Set the year as the index
+mean_recession_df.set_index('Year', inplace=True)
+
+# Plot a line for each vehicle type
+plt.figure(figsize=(12, 6))
+for vehicle_type in mean_recession_df['Vehicle_Type'].unique():
+    data = mean_recession_df[mean_recession_df['Vehicle_Type'] == vehicle_type]
+    plt.plot(data.index, data['Normalized_Sales'], label=vehicle_type, marker='o')
+
+# Highlight years of recession
+recession_years = recession_df['Year'].unique()
+for year in recession_years:
+    plt.axvline(x=year, color='gray', linestyle='--', alpha=0.5)
+
+# Annotate the data
+plt.legend(title="Vehicle Type", bbox_to_anchor=(1.05, 1), loc='upper left')
+plt.ylabel("Normalized Sales")
+plt.xlabel("Year")
+plt.title("Normalized Automobile Sales by Vehicle Type During Recession")
+
+# Display the information
+plt.tight_layout()
 plt.show()
 
