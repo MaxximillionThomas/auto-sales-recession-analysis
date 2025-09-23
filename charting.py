@@ -22,7 +22,7 @@ yearly_sales_df = df.groupby('Year')['Automobile_Sales'].sum()
 plt.figure(figsize=(12, 6))
 yearly_sales_df.plot(x=yearly_sales_df.index, y=yearly_sales_df.values)
 
-# Label the information
+# Label the plot
 plt.xticks(list(range(df['Year'].min(), df['Year'].max() + 1)), rotation = 75)
 plt.xlabel('Year')
 plt.ylabel('Automobile Sales')
@@ -34,7 +34,7 @@ plt.text(1992, 9000, 'R: 1990-1991')
 plt.text(2002, 9000, 'R: 2000-2001')
 plt.text(2010, 9000, 'R: 2008-2009')
 
-# Display the information
+# Display the plot
 plt.show()
 
 # Plot 2
@@ -61,13 +61,13 @@ recession_years = recession_df['Year'].unique()
 for year in recession_years:
     plt.axvline(x=year, color='gray', linestyle='--', alpha=0.5)
 
-# Label the information
+# Label the plot
 plt.legend(title="Vehicle Type", bbox_to_anchor=(1.05, 1), loc='upper left')
 plt.ylabel("Normalized Sales")
 plt.xlabel("Year")
 plt.title("Normalized Automobile Sales by Vehicle Type During Recession")
 
-# Display the information
+# Display the plot
 plt.tight_layout()
 plt.show()
 
@@ -79,13 +79,13 @@ recession_types_df = df.groupby(['Recession', 'Vehicle_Type'])['Automobile_Sales
 plt.figure(figsize=(10, 6))
 sns.barplot(x='Recession', y='Automobile_Sales', hue='Vehicle_Type', data=recession_types_df)
 
-# Label the information
+# Label the plot
 plt.xticks(ticks=[0, 1], labels=['Non-Recession', 'Recession'])
 plt.xlabel('Economic period')
 plt.ylabel('Automobile Sales')
 plt.title('Vehicle-Wise Sales during Recession and Non-Recession Period')
 
-# Display the information
+# Display the plot
 plt.show()
 
 ##########  Line subplots - GDP comparison between recession & non-recession  ##########
@@ -110,6 +110,24 @@ ax1.set_xlabel('Year')
 ax1.set_ylabel('GDP')
 ax1.set_title('GDP Variation during Non-Recession Period')
 
-# Display the information
+# Display the plot
 plt.tight_layout()
+plt.show()
+
+##########  Bubble plot - seasonality impact on automobile sales  ##########
+# Select non-recession data
+non_rec_data = df[df['Recession'] == 0]
+
+# Isolate seasonality weight for use in sizing the bubbles
+bubble_size = non_rec_data['Seasonality_Weight'] 
+
+# Create the bubble plot
+sns.scatterplot(data=non_rec_data, x='Month', y='Automobile_Sales', size='Automobile_Sales', hue=bubble_size, legend=False)
+
+# Label the plot
+plt.xlabel('Month')
+plt.ylabel('Automobile Sales')
+plt.title('Seasonality impact on Automobile Sales')
+
+# Display the plot
 plt.show()
