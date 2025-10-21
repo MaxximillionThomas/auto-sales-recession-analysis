@@ -7,6 +7,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+import folium
 
 ##########  Dataset preparation  ##########
 # Import and set up the dataset
@@ -69,6 +70,14 @@ plt.title("Normalized Automobile Sales by Vehicle Type During Recession")
 
 # Display the plot
 plt.tight_layout()
+plt.show()
+
+# Plot 3
+df_rec = df[df['Recession']==1]
+sns.lineplot(data=df_rec, x='unemployment_rate', y='Automobile_Sales',
+             hue='Vehicle_Type', style='Vehicle_Type', markers='o', err_style=None)
+plt.ylim(0,850)
+plt.legend(loc=(0.05,.3))
 plt.show()
 
 ##########  Bar chart - sales comparison between recession & non-recession  ##########
@@ -181,3 +190,30 @@ plt.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)
 plt.title('Advertising Expenditure by Vehicle Type During Recessions')
 
 plt.show()
+
+##########  Folium map - automobile sales by region during recessions  ##########
+# Calculate the total sales by city
+sales_by_city = recession_data.groupby('City')['Automobile_Sales'].sum().reset_index()
+
+# Create a base map centered on the United States
+united_states_map = folium.Map(location=[37.0902, -95.7129], zoom_start=4)
+
+# Create a choropleth layer using Folium
+choropleth = folium.Choropleth(
+    geo_data= 'data/us-states.json',  
+    data=sales_by_city,
+    columns=['City', 'Automobile_Sales'],
+    key_on='feature.properties.name',
+    fill_color='YlOrRd',
+    fill_opacity=0.7,
+    line_opacity=0.2,
+    legend_name='Automobile Sales by Region During Recessions'
+).add_to(united_states_map)
+
+# Add tooltips to the choropleth layer
+choropleth.geojson.add_child(
+    folium.features.GeoJsonTooltip(['name'], labels=True)
+)
+
+# Show the map
+united_states_map.show_in_browser()
