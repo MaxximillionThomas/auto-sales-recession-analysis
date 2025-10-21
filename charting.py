@@ -132,7 +132,7 @@ plt.title('Seasonality impact on Automobile Sales')
 # Display the plot
 plt.show()
 
-##########  Scatter plot - automobile sales during recessions  ##########
+##########  Scatter plots - automobile sales during recessions  ##########
 # Plot 1 - sales correlation to consumer confidence
 recession_data = df[df['Recession'] == 1]
 plt.scatter(recession_data['Consumer_Confidence'], recession_data['Automobile_Sales'])
@@ -143,9 +143,41 @@ plt.title('Correlation Between Consumer Confidence and Automobile Sales During R
 plt.show()
 
 # Plot 2 - sales correlation to price
-plt.scatter(recession_data['Average_Vehicle_Price'], recession_data['Automobile_Sales'])
+plt.scatter(recession_data['Price'], recession_data['Automobile_Sales'])
 
-plt.xlabel('Average_Vehicle_Price')
+plt.xlabel('Price')
 plt.ylabel('Automobile Sales')
 plt.title('Correlation Between Average Vehicle Price and Automobile Sales During Recessions')
+plt.show()
+
+##########  Pie charts - advertising during recession and non-recession periods  ##########
+# Filter the data 
+recession_data = df[df['Recession'] == 1]
+non_recession_data = df[df['Recession'] == 0]
+
+# Plot 1
+# Calculate the total advertising expenditure for both periods
+recession_advertising_total = recession_data['Advertising_Expenditure'].sum()
+non_recession_advertising_total = non_recession_data['Advertising_Expenditure'].sum()
+
+# Create a pie chart for the advertising expenditure 
+plt.figure(figsize=(8, 6))
+labels = ['Recession', 'Non-Recession']
+sizes = [recession_advertising_total, non_recession_advertising_total]
+plt.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)
+plt.title('Advertising Expenditure During Recession and Non-Recession Periods')
+
+plt.show()
+
+# Plot 2
+# Calculate the sales volume by vehicle type during recessions
+vehicle_type_expenditure = recession_data.groupby('Vehicle_Type')['Advertising_Expenditure'].sum()
+
+# Create a pie chart for the share of each vehicle type in total expenditure during recessions
+plt.figure(figsize=(8, 6))
+labels = vehicle_type_expenditure.index
+sizes = vehicle_type_expenditure.values
+plt.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)
+plt.title('Advertising Expenditure by Vehicle Type During Recessions')
+
 plt.show()
