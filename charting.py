@@ -131,3 +131,21 @@ plt.title('Seasonality impact on Automobile Sales')
 
 # Display the plot
 plt.show()
+
+##########  Scatter plot - automobile sales during recessions  ##########
+# Plot 1 - sales correlation to consumer confidence
+recession_data = df[df['Recession'] == 1]
+plt.scatter(recession_data['Consumer_Confidence'], recession_data['Automobile_Sales'])
+
+plt.xlabel('Consumer Confidence')
+plt.ylabel('Automobile Sales')
+plt.title('Correlation Between Consumer Confidence and Automobile Sales During Recessions')
+plt.show()
+
+# Plot 2 - sales correlation to price
+plt.scatter(recession_data['Average_Vehicle_Price'], recession_data['Automobile_Sales'])
+
+plt.xlabel('Average_Vehicle_Price')
+plt.ylabel('Automobile Sales')
+plt.title('Correlation Between Average Vehicle Price and Automobile Sales During Recessions')
+plt.show()
