@@ -71,13 +71,32 @@ app.layout = html.Div(children=[
     Output(component_id='year-dropdown', component_property='disabled'),
     Output(component_id='year-dropdown', component_property='value')
     ],
-    Input(component_id='statistics-dropdown', component_property='value'))
+    Input(component_id='statistics-dropdown', component_property='value')
+)
 
 def update_input_container(selected_statistics):
     if selected_statistics =='Yearly Statistics': 
         return False, None
     else: 
         return True, None   
+    
+# Define the callback function to update the output container based on the selected statistics
+@app.callback(
+    Output(component_id='output-container', component_property='children'),
+    [Input(component_id='statistics-dropdown', component_property='value'), Input(component_id='year-dropdown', component_property='value')]
+)
+
+def update_output_container(report_type, input_year):
+    if report_type == 'Recession Period Statistics':
+        # Filter the data for recession periods
+        recession_data = df[df['Recession'] == 1]                   # For testing only             
+    else:
+        # Filter the data for the year selected
+        recession_data = df[df['Year'] == input_year]               # For testing only
+
+    test = recession_data['Year'].head(1)                           # For testing only
+    print(test)                                                     # For testing only
+        
 
 ##########  Execution  ##########
 if __name__ == '__main__':
