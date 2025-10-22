@@ -9,6 +9,7 @@ import dash
 from dash import html
 from dash import dcc
 from dash.dependencies import Input, Output
+import plotly.express as px
 import webbrowser
 
 ##########  Dataset preparation  ##########
@@ -64,7 +65,7 @@ app.layout = html.Div(children=[
     ])
 ])
 
-##########  Callback  ##########
+##########  Callbacks  ##########
 # Define the callback function to update the input container based on the selected statistics
 @app.callback(
     [
@@ -89,14 +90,57 @@ def update_input_container(selected_statistics):
 def update_output_container(report_type, input_year):
     if report_type == 'Recession Period Statistics':
         # Filter the data for recession periods
-        recession_data = df[df['Recession'] == 1]                   # For testing only             
+        recession_data = df[df['Recession'] == 1]                        
+
+        # Plot 1 - Line chart for yearly automobile sales
+        yearly_sales = recession_data.groupby('Year')['Automobile_Sales'].mean().reset_index()
+        recession_chart_1 = dcc.Graph(
+            figure=px.line(yearly_sales, 
+                x='Year',
+                y='Automobile_Sales',
+                title="Automobile Sales by Year During Recessions"))
+
+        # Plot 2 - Bar chart for the average number of vehicles sold by vehicle type
+        sales_by_vehicle_type = recession_data.groupby('Vehicle_Type')['Automobile_Sales'].mean().reset_index()                 
+        recession_chart_2  = dcc.Graph(
+            figure=px.bar(sales_by_vehicle_type,
+                x='Vehicle_Type',
+                y='Automobile_Sales',
+                title='Automobile Sales by Vehicle Type During Recessions'))
+
+        # Plot 3 - Pie chart for total advertising expenditure by vehicle type
+        expenditure_by_vehicle_type = recession_data.groupby('Vehicle_Type')['Advertising_Expenditure'].sum().reset_index()       
+        recession_chart_3 = dcc.Graph(
+            figure=px.pie(expenditure_by_vehicle_type,
+                values='Advertising_Expenditure',
+                names='Vehicle_Type',
+                title='Advertising Expenditure by Vehicle Type During Recessions'
+            )
+        )
+
+        # Plot 4 - Bar chart for the effect of unemployment rates on vehicle type and automobile sales
+        unemployment_vehicle_type_sales = recession_data.groupby(['unemployment_rate', 'Vehicle_Type'])['Automobile_Sales'].mean().reset_index()
+        recession_chart_4 = dcc.Graph(
+            figure=px.bar(unemployment_vehicle_type_sales,
+                x='unemployment_rate',
+                y='Automobile_Sales',
+                color='Vehicle_Type',
+                labels={'unemployment_rate': 'Unemployment Rate', 'Automobile_Sales': 'Average Automobile Sales'},
+                title='Effect of Unemployment Rate on Vehicle Type and Sales'
+            )
+        )
+
     else:
         # Filter the data for the year selected
-        recession_data = df[df['Year'] == input_year]               # For testing only
+        recession_data = df[df['Year'] == input_year]              
 
-    test = recession_data['Year'].head(1)                           # For testing only
-    print(test)                                                     # For testing only
         
+    # Return the plots to the output container
+    return [
+            html.Div(className='chart-item', children=[html.Div(children=recession_chart_1),html.Div(children=recession_chart_2)],style={'display': 'flex'}),
+            html.Div(className='chart-item', children=[html.Div(children=recession_chart_3),html.Div(children=recession_chart_4)],style={'display': 'flex'})
+            ]
+
 
 ##########  Execution  ##########
 if __name__ == '__main__':
