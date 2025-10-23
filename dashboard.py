@@ -88,14 +88,15 @@ def update_input_container(selected_statistics):
 )
 
 def update_output_container(report_type, input_year):
+    #### Recession Period Statistics ####
     if report_type == 'Recession Period Statistics':
         # Filter the data for recession periods
         recession_data = df[df['Recession'] == 1]                        
 
         # Plot 1 - Line chart for yearly automobile sales
-        yearly_sales = recession_data.groupby('Year')['Automobile_Sales'].mean().reset_index()
+        total_yearly_sales = recession_data.groupby('Year')['Automobile_Sales'].mean().reset_index()
         recession_chart_1 = dcc.Graph(
-            figure=px.line(yearly_sales, 
+            figure=px.line(total_yearly_sales, 
                 x='Year',
                 y='Automobile_Sales',
                 title="Automobile Sales by Year During Recessions"))
@@ -130,18 +131,62 @@ def update_output_container(report_type, input_year):
             )
         )
 
-    else:
-        # Filter the data for the year selected
-        recession_data = df[df['Year'] == input_year]              
-
-        
-    # Return the plots to the output container
-    return [
+        # Return the plots to the output container
+        return [
             html.Div(className='chart-item', children=[html.Div(children=recession_chart_1),html.Div(children=recession_chart_2)],style={'display': 'flex'}),
             html.Div(className='chart-item', children=[html.Div(children=recession_chart_3),html.Div(children=recession_chart_4)],style={'display': 'flex'})
-            ]
+        ]
 
+    #### Yearly Statistics ####
+    elif (input_year in YEAR_LIST and report_type == 'Yearly Statistics') :
+        yearly_data = df[df['Year'] == input_year]
 
+        # Plot 1 - Line chart for total yearly automobile sales (all periods)
+        total_yearly_sales = df.groupby('Year')['Automobile_Sales'].sum().reset_index()
+        yearly_chart_1 = dcc.Graph(
+            figure=px.line(total_yearly_sales,
+                x='Year',
+                y='Automobile_Sales',
+                title=f'Total Yearly Automobile Sales'
+            )
+        )
+            
+        # Plot 2 - Line chart for total monthly automobile sales (all periods)
+        total_monthly_sales = df.groupby('Month')['Automobile_Sales'].sum().reset_index()
+        yearly_chart_2 = dcc.Graph(
+            figure=px.line(total_monthly_sales,
+                x='Month',
+                y='Automobile_Sales',
+                title=f'Total Monthly Automobile Sales'
+            )
+        )
+
+        # Plot 3 - Bar chart for average number of vehicles sold during the given year
+        average_yearly_sales = yearly_data.groupby('Vehicle_Type')['Automobile_Sales'].mean().reset_index()
+        yearly_chart_3 = dcc.Graph(
+            figure=px.bar(average_yearly_sales,
+                x='Vehicle_Type',
+                y='Automobile_Sales',
+                title=f'Average Vehicles Sold by Vehicle Type in the year {input_year}'
+            )
+        )
+   
+        # Plot 4 - Pie chart for Total Advertisement Expenditure by vehicle type
+        expenditure_by_vehicle_type = yearly_data.groupby('Vehicle_Type')['Advertising_Expenditure'].sum().reset_index()
+        yearly_chart_4 = dcc.Graph(
+            figure=px.pie(expenditure_by_vehicle_type, 
+                values='Advertising_Expenditure',
+                names='Vehicle_Type',
+                title=f'Total Advertisment Expenditure for Each Vehicle in the year {input_year}'
+            )
+        )
+        
+        # Return the plots to the output container
+        return [
+            html.Div(className='chart-item', children=[html.Div(children=yearly_chart_1),html.Div(children=yearly_chart_2)],style={'display':'flex'}),
+            html.Div(className='chart-item', children=[html.Div(children=yearly_chart_3),html.Div(children=yearly_chart_4)],style={'display':'flex'})
+        ]
+            
 ##########  Execution  ##########
 if __name__ == '__main__':
     webbrowser.open_new("http://127.0.0.1:8050/")
